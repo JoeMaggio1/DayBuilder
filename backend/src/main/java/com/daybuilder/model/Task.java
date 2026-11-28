@@ -3,6 +3,8 @@ package com.daybuilder.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "tasks")
@@ -20,6 +22,12 @@ public class Task {
 
     @Column(nullable = false)
     private boolean completed;
+
+    @Column(name = "scheduled_date")
+    private LocalDate scheduledDate;
+
+    @Column(name = "scheduled_time")
+    private LocalTime scheduledTime;
 
     // DAYB-88: Each task belongs to one user (foreign key column "user_id").
     // @JsonIgnore keeps the owner (and their password hash) out of task JSON.
@@ -96,6 +104,23 @@ public class Task {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+
+    public LocalDate getScheduledDate() {
+        return scheduledDate;
+    }
+
+    public void setScheduledDate(LocalDate scheduledDate) {
+        this.scheduledDate = scheduledDate;
+    }
+
+    public LocalTime getScheduledTime() {
+        return scheduledTime;
+    }
+
+    public void setScheduledTime(LocalTime scheduledTime) {
+        this.scheduledTime = scheduledTime;
     }
 
 }

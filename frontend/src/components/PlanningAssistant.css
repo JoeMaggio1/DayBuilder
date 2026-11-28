@@ -1,0 +1,256 @@
+.planning-assistant {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.assistant-launcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--purple, #7657d4);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 22px;
+  min-height: 54px;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(118, 87, 212, 0.32);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.assistant-launcher:hover {
+  background: var(--purple-dark, #6042bd);
+  transform: translateY(-2px);
+}
+
+.assistant-launcher span {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.assistant-panel {
+  width: 410px;
+  max-width: calc(100vw - 32px);
+  height: 650px;
+  max-height: calc(100dvh - 120px);
+  background: white;
+  border: 1px solid var(--border, #e9e4f2);
+  border-radius: 22px;
+  box-shadow: 0 16px 60px rgba(78, 57, 133, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  color: white;
+  background: linear-gradient(135deg, #7657d4, #9677df);
+}
+
+.assistant-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.assistant-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-heading h2 {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.assistant-heading p {
+  font-size: 11px;
+  color: #f1ebff;
+  margin-top: 3px;
+}
+
+.assistant-close {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 25px;
+  padding: 0 6px;
+}
+
+.assistant-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.assistant-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: #fcfbff;
+}
+
+.assistant-bubble,
+.assistant-user-bubble {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  max-width: 90%;
+}
+
+.assistant-bubble {
+  align-self: flex-start;
+  background: #eee8fc;
+  color: #4d3b78;
+  border-radius: 14px 14px 14px 4px;
+}
+
+.assistant-user-bubble {
+  align-self: flex-end;
+  background: #7657d4;
+  color: white;
+  border-radius: 14px 14px 4px 14px;
+}
+
+.assistant-thinking {
+  font-size: 13px;
+  color: #7657d4;
+  animation: assistant-pulse 1.5s infinite;
+}
+
+@keyframes assistant-pulse {
+  50% { opacity: 0.5; }
+}
+
+.assistant-task {
+  background: white;
+  border: 1px solid #e5ddf6;
+  border-radius: 13px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assistant-task label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #625675;
+  min-width: 0;
+}
+
+.assistant-task input,
+.assistant-task textarea {
+  width: 100%;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.assistant-task .assistant-select-task {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: #7657d4;
+  font-weight: 700;
+}
+
+.assistant-select-task input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.assistant-date-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.assistant-review-note {
+  font-size: 11px;
+  color: #898398;
+  text-align: center;
+}
+
+.assistant-primary {
+  width: 100%;
+  background: #7657d4;
+  color: white;
+  border: none;
+  padding: 12px;
+}
+
+.assistant-primary:hover {
+  background: #6042bd;
+}
+
+.assistant-input-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 8px;
+  border-top: 1px solid #e9e4f2;
+}
+
+.assistant-input-form textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+.assistant-input-form button {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.assistant-footer {
+  text-align: center;
+  color: #898398;
+  font-size: 10px;
+  padding: 4px 12px 12px;
+}
+
+@media (max-width: 600px) {
+  .planning-assistant {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .assistant-panel {
+    width: calc(100vw - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-thinking {
+    animation: none;
+  }
+}

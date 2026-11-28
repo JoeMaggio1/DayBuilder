@@ -664,3 +664,76 @@ main:not(.dashboard) > h1 {
     font-size: 13px;
   }
 }
+
+/* SCHEDULED TASKS */
+
+.task-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.task-date-badge,
+.task-time-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.task-date-badge {
+  background: #eee8fc;
+  color: #6042bd;
+}
+
+.task-time-badge {
+  background: #e8defb;
+  color: #6042bd;
+}
+
+.task-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.task-edit-fields label,
+.task-form-surface form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #625675;
+  min-width: 0;
+}
+
+.task-form-surface form > label {
+  flex: 1 1 180px;
+}
+
+.task-edit-fields input,
+.task-form-surface form > label input,
+.task-form-surface form > label select {
+  width: 100%;
+  flex: none;
+}
+
+.task-edit-fields > div {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .task-edit-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .task-form-surface form > label {
+    flex: none;
+    width: 100%;
+  }
+}

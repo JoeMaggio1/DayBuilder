@@ -1,3 +1,4 @@
+import PlanningAssistant from "../components/PlanningAssistant";
 import { useEffect, useState } from "react";
 import TaskList from "../TaskList";
 import TaskForm from "../TaskForm";
@@ -45,10 +46,15 @@ function TasksPage({ isAdmin = false }) {
       const savedTask = await updateTask(id, updatedTask);
 
       setTasks((currentTasks) =>
-        currentTasks.map((task) => (task.id === id ? savedTask : task)),
+        currentTasks.map((task) =>
+          task.id === id ? savedTask : task
+        )
       );
+
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   }
 
@@ -84,6 +90,20 @@ function TasksPage({ isAdmin = false }) {
       }
     }
   }
+
+  const sortedTasks = [...tasks].sort((a, b) => {
+    const dateA = a.scheduledDate || "9999-12-31";
+    const dateB = b.scheduledDate || "9999-12-31";
+
+    const dateComparison = dateA.localeCompare(dateB);
+
+    if (dateComparison !== 0) return dateComparison;
+
+    const timeA = a.scheduledTime || "99:99:99";
+    const timeB = b.scheduledTime || "99:99:99";
+
+    return timeA.localeCompare(timeB);
+  });
 
   const completedCount = tasks.filter((task) => task.completed).length;
 
@@ -125,10 +145,11 @@ function TasksPage({ isAdmin = false }) {
         {categoryError && <p>{categoryError}</p>}
         {!loading && (
           <div className="surface task-list-surface">
-            <TaskList tasks={tasks} onEdit={handleEdit} onDelete={handleDelete} />
+            <TaskList tasks={sortedTasks} onEdit={handleEdit} onDelete={handleDelete} />
           </div>
         )}
       </section>
+    {!loading && <PlanningAssistant onTaskAdded={handleTaskAdded} />}
     </main>
   );
 }
