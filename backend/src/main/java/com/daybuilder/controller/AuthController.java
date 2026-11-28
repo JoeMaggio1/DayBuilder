@@ -1,4 +1,3 @@
-
 package com.daybuilder.controller;
 
 import com.daybuilder.dto.SignupRequest;
@@ -18,6 +17,7 @@ import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -127,7 +127,52 @@ public class AuthController {
         );
 
         return ResponseEntity.ok(
-                Map.of("token", token)
+                Map.of(
+                        "token", token,
+                        "role", user.getRole().name()
+                )
+        );
+    }
+
+    // Retrieve the currently authenticated user's profile
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(
+            Authentication authentication) {
+
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        Long userId;
+
+        try {
+            userId = Long.valueOf(authentication.getName());
+        } catch (NumberFormatException exception) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        Optional<User> userOptional =
+                userRepository.findById(userId);
+
+        if (userOptional.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        User user = userOptional.get();
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "id", user.getId(),
+                        "email", user.getEmail(),
+                        "role", user.getRole().name()
+                )
         );
     }
 

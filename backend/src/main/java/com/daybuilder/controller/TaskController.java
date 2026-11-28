@@ -1,17 +1,12 @@
+
 package com.daybuilder.controller;
 
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import com.daybuilder.model.Task;
 import com.daybuilder.service.TaskService;
@@ -26,30 +21,56 @@ public class TaskController {
         this.taskService = taskService;
     }
 
+    // Get the signed-in user's ID from their JWT
+    private Long getUserId(Authentication authentication) {
+        return Long.valueOf(authentication.getName());
+    }
+
+    // Return only the signed-in user's tasks
     @GetMapping
-    public List<Task> getAllTasks() {
-        return taskService.getAllTasks();
+    public List<Task> getAllTasks(Authentication authentication) {
+        Long userId = getUserId(authentication);
+        return taskService.getAllTasks(userId);
     }
 
+    // Create a task belonging to the signed-in user
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
-        Task createdTask = taskService.createTask(task);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdTask);
+    public ResponseEntity<Task> createTask(
+            @RequestBody Task task,
+            Authentication authentication) {
+
+        Long userId = getUserId(authentication);
+
+        Task createdTask = taskService.createTask(task, userId);
+
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(createdTask);
     }
 
+    // Update a task only if the signed-in user owns it
     @PutMapping("/{id}")
     public ResponseEntity<Task> updateTask(
             @PathVariable Long id,
-            @RequestBody Task task) {
+            @RequestBody Task task,
+            Authentication authentication) {
 
-        return taskService.updateTask(id, task)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Long userId = getUserId(authentication);
+
+        return taskService.updateTask(id, task, userId)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // Delete a task only if the signed-in user owns it
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        if (taskService.deleteTask(id)) {
+    public ResponseEntity<Void> deleteTask(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        Long userId = getUserId(authentication);
+
+        if (taskService.deleteTask(id, userId)) {
             return ResponseEntity.noContent().build();
         }
 

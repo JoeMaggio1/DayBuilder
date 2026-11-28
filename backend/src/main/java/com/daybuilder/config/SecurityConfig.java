@@ -1,4 +1,3 @@
-
 package com.daybuilder.config;
 
 import com.daybuilder.security.JwtAuthenticationFilter;
@@ -47,10 +46,17 @@ public class SecurityConfig {
 
             // Define which endpoints require authentication
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/tasks", "/tasks/**").authenticated()
 
-                .requestMatchers("/categories", "/categories/**").authenticated()
+                // Profile information requires authentication
+                .requestMatchers("/auth/me").authenticated()
+
+                .requestMatchers("/auth/**").permitAll()
+
+                .requestMatchers("/tasks", "/tasks/**")
+                    .authenticated()
+
+                .requestMatchers("/categories", "/categories/**")
+                    .authenticated()
 
                 .anyRequest().permitAll()
             )
