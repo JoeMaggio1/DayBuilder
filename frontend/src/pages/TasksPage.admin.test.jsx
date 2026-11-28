@@ -18,6 +18,14 @@ vi.mock("../services/categoryService", () => ({
   getCategories: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock("../services/authService", () => ({
+  getCurrentUser: vi.fn().mockImplementation(async () => ({
+    id: 1,
+    email: "test@example.com",
+    role: localStorage.getItem("userRole"),
+  })),
+}));
+
 const tasks = [
   { id: 1, title: "Open task", description: "still to do", completed: false },
   { id: 2, title: "Done task", description: "finished", completed: true },

@@ -7,6 +7,11 @@ import { signIn } from "../services/authService";
 
 vi.mock("../services/authService", () => ({
   signIn: vi.fn(),
+  getCurrentUser: vi.fn().mockResolvedValue({
+    id: 1,
+    email: "test@example.com",
+    role: "USER",
+  }),
 }));
 
 function renderSignInPage() {

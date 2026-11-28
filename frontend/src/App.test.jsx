@@ -14,13 +14,13 @@ describe("App", () => {
     deleteTask.mockReset();
   });
 
-  it("renders the DayBuilder heading", async () => {
+  it("renders the dashboard heading", async () => {
     getTasks.mockResolvedValue([]);
 
     render(<TasksPage />);
 
     expect(
-      screen.getByRole("heading", { name: /dayBuilder/i }),
+      screen.getByRole("heading", { name: /make today count/i }),
     ).toBeInTheDocument();
 
     await screen.findByText(/no tasks yet/i);
@@ -32,7 +32,7 @@ describe("App", () => {
     render(<TasksPage />);
 
     expect(
-      screen.getByText(/plan your day and manage your tasks/i),
+      screen.getByText(/stay organized, focused, and on top of what matters/i),
     ).toBeInTheDocument();
 
     await screen.findByText(/no tasks yet/i);
