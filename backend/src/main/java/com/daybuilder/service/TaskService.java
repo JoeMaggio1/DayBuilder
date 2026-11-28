@@ -89,4 +89,10 @@ public class TaskService {
         taskRepository.delete(task.get());
         return true;
     }
+
+    // Admin-only bulk deletion of the current user's tasks
+    @Transactional
+    public int clearCompletedTasks(Long userId) {
+        return taskRepository.deleteCompletedTasks(userId);
+    }
 }

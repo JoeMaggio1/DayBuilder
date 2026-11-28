@@ -63,6 +63,15 @@ public class TaskController {
     }
 
     // Delete a task only if the signed-in user owns it
+    @DeleteMapping("/completed")
+    public ResponseEntity<Void> clearCompletedTasks(
+            Authentication authentication) {
+        taskService.clearCompletedTasks(
+            getUserId(authentication)
+        );
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(
             @PathVariable Long id,

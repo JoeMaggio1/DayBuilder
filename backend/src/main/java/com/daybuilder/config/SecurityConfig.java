@@ -4,6 +4,7 @@ import com.daybuilder.security.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -51,6 +52,9 @@ public class SecurityConfig {
                 .requestMatchers("/auth/me").authenticated()
 
                 .requestMatchers("/auth/**").permitAll()
+
+                .requestMatchers(HttpMethod.DELETE, "/tasks/completed")
+                    .hasRole("ADMIN")
 
                 .requestMatchers("/tasks", "/tasks/**")
                     .authenticated()
