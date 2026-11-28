@@ -1,5 +1,5 @@
 # DayBuilder
-        
+
 ## AI Planning Assistant
 
 DayBuilder includes an AI-powered planning assistant that converts
