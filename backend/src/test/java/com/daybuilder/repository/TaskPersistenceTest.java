@@ -1,6 +1,14 @@
 
 package com.daybuilder.repository;
 
+import java.util.UUID;
+
+import com.daybuilder.repository.UserRepository;
+
+import com.daybuilder.model.Role;
+
+import com.daybuilder.model.User;
+
 import com.daybuilder.backend.BackendApplication;
 import com.daybuilder.model.Task;
 import com.daybuilder.service.TaskService;
@@ -19,6 +27,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class TaskPersistenceTest {
 
     @Autowired
+    private UserRepository userRepository;
+
+    private Long createTestUser() {
+        return userRepository.saveAndFlush(
+            new User(
+                UUID.randomUUID() + "@example.com",
+                "test-password-hash",
+                Role.USER
+            )
+        ).getId();
+    }
+
+
+    @Autowired
     private TaskRepository repository;
 
     @Autowired
@@ -32,6 +54,8 @@ class TaskPersistenceTest {
         TransactionTemplate transaction =
             new TransactionTemplate(transactionManager);
 
+        Long userId = transaction.execute(status -> createTestUser());
+
         Long taskId = transaction.execute(status -> {
             Task saved = taskService.createTask(
                 new Task(
@@ -39,7 +63,7 @@ class TaskPersistenceTest {
                     "DAYB-90 Persistence Test",
                     "Verify committed data",
                     false
-                )
+                ), userId
             );
 
             assertNotNull(saved.getId());
@@ -50,7 +74,7 @@ class TaskPersistenceTest {
 
         try {
             Task retrieved = transaction.execute(status ->
-                repository.findById(taskId).orElseThrow()
+                repository.findByIdAndOwnerId(taskId, userId).orElseThrow()
             );
 
             assertNotNull(retrieved);
@@ -65,9 +89,11 @@ class TaskPersistenceTest {
             assertFalse(retrieved.isCompleted());
 
         } finally {
-            transaction.executeWithoutResult(status ->
-                repository.deleteById(taskId)
-            );
+            transaction.executeWithoutResult(status -> {
+                repository.deleteById(taskId);
+                repository.flush();
+                userRepository.deleteById(userId);
+            });
         }
     }
 
@@ -76,9 +102,11 @@ class TaskPersistenceTest {
         TransactionTemplate transaction =
             new TransactionTemplate(transactionManager);
 
+        Long userId = transaction.execute(status -> createTestUser());
+
         Long taskId = transaction.execute(status ->
             taskService.createTask(
-                new Task(null, "Original", "Before update", false)
+                new Task(null, "Original", "Before update", false), userId
             ).getId()
         );
 
@@ -94,12 +122,12 @@ class TaskPersistenceTest {
                 );
 
                 assertTrue(
-                    taskService.updateTask(taskId, update).isPresent()
+                    taskService.updateTask(taskId, update, userId).isPresent()
                 );
             });
 
             Task retrieved = transaction.execute(status ->
-                repository.findById(taskId).orElseThrow()
+                repository.findByIdAndOwnerId(taskId, userId).orElseThrow()
             );
 
             assertEquals("Updated", retrieved.getTitle());
@@ -107,9 +135,11 @@ class TaskPersistenceTest {
             assertTrue(retrieved.isCompleted());
 
         } finally {
-            transaction.executeWithoutResult(status ->
-                repository.deleteById(taskId)
-            );
+            transaction.executeWithoutResult(status -> {
+                repository.deleteById(taskId);
+                repository.flush();
+                userRepository.deleteById(userId);
+            });
         }
     }
 }

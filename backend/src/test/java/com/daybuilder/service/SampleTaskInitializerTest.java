@@ -31,18 +31,18 @@ class SampleTaskInitializerTest {
     }
 
     @Test
-    void run_seedsThreeTasksWhenEmpty() {
+    void run_leavesEmptyDatabaseEmpty() {
         initializer.run();
 
-        assertEquals(3, repository.count());
+        assertEquals(0, repository.count());
     }
 
     @Test
-    void run_doesNotDuplicateTasks() {
+    void run_repeatedStartupDoesNotCreateTasks() {
         initializer.run();
         initializer.run();
 
-        assertEquals(3, repository.count());
+        assertEquals(0, repository.count());
     }
 
     @Test
