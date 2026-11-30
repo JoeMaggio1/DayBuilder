@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.daybuilder.repository.TaskPersistenceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.435 s -- in com.daybuilder.repository.TaskPersistenceTest

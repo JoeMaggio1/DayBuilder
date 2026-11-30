@@ -1,0 +1,17 @@
+com/daybuilder/config/CorsConfigTest.class
+com/daybuilder/controller/AuthAndRoleEnforcementTest.class
+org/springframework/web/servlet/config/annotation/CorsRegistryTestUtils.class
+com/daybuilder/config/SecurityConfigTest.class
+com/daybuilder/backend/BackendApplicationTests.class
+com/daybuilder/security/JwtServiceTest.class
+com/daybuilder/service/SampleTaskInitializerTest.class
+com/daybuilder/model/CategoryRelationshipTest.class
+com/daybuilder/controller/AuthControllerTest.class
+com/daybuilder/repository/TaskRepositoryTest.class
+com/daybuilder/repository/TaskPersistenceTest.class
+com/daybuilder/service/TaskServiceInjectionTest.class
+com/daybuilder/security/JwtHttpIntegrationTest.class
+com/daybuilder/controller/SignupControllerTest.class
+com/daybuilder/service/SampleTaskInitializerStartupTest.class
+com/daybuilder/service/TaskServiceTest.class
+com/daybuilder/controller/ChatControllerTest.class

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.daybuilder.controller</a> &gt; <span class="el_source">TaskController.java</span></div><h1>TaskController.java</h1><pre class="source lang-java linenums">
+package com.daybuilder.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import com.daybuilder.model.Task;
+import com.daybuilder.service.TaskService;
+
+@RestController
+@RequestMapping(&quot;/tasks&quot;)
+public class TaskController {
+
+    private final TaskService taskService;
+
+<span class="fc" id="L20">    public TaskController(TaskService taskService) {</span>
+<span class="fc" id="L21">        this.taskService = taskService;</span>
+<span class="fc" id="L22">    }</span>
+
+    // Get the signed-in user's ID from their JWT
+    private Long getUserId(Authentication authentication) {
+<span class="fc" id="L26">        return Long.valueOf(authentication.getName());</span>
+    }
+
+    // Return only the signed-in user's tasks
+    @GetMapping
+    public List&lt;Task&gt; getAllTasks(Authentication authentication) {
+<span class="fc" id="L32">        Long userId = getUserId(authentication);</span>
+<span class="fc" id="L33">        return taskService.getAllTasks(userId);</span>
+    }
+
+    // Create a task belonging to the signed-in user
+    @PostMapping
+    public ResponseEntity&lt;Task&gt; createTask(
+            @RequestBody Task task,
+            Authentication authentication) {
+
+<span class="nc" id="L42">        Long userId = getUserId(authentication);</span>
+
+<span class="nc" id="L44">        Task createdTask = taskService.createTask(task, userId);</span>
+
+<span class="nc" id="L46">        return ResponseEntity</span>
+<span class="nc" id="L47">            .status(HttpStatus.CREATED)</span>
+<span class="nc" id="L48">            .body(createdTask);</span>
+    }
+
+    // Update a task only if the signed-in user owns it
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Task&gt; updateTask(
+            @PathVariable Long id,
+            @RequestBody Task task,
+            Authentication authentication) {
+
+<span class="nc" id="L58">        Long userId = getUserId(authentication);</span>
+
+<span class="nc" id="L60">        return taskService.updateTask(id, task, userId)</span>
+<span class="nc" id="L61">            .map(ResponseEntity::ok)</span>
+<span class="nc" id="L62">            .orElseGet(() -&gt; ResponseEntity.notFound().build());</span>
+    }
+
+    // Delete a task only if the signed-in user owns it
+    @DeleteMapping(&quot;/completed&quot;)
+    public ResponseEntity&lt;Void&gt; clearCompletedTasks(
+            Authentication authentication) {
+<span class="fc" id="L69">        taskService.clearCompletedTasks(</span>
+<span class="fc" id="L70">            getUserId(authentication)</span>
+        );
+<span class="fc" id="L72">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteTask(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+<span class="nc" id="L80">        Long userId = getUserId(authentication);</span>
+
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (taskService.deleteTask(id, userId)) {</span>
+<span class="nc" id="L83">            return ResponseEntity.noContent().build();</span>
+        }
+
+<span class="nc" id="L86">        return ResponseEntity.notFound().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

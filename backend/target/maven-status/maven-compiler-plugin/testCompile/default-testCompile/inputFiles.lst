@@ -1,0 +1,17 @@
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/backend/BackendApplicationTests.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/config/CorsConfigTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/config/SecurityConfigTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/controller/AuthAndRoleEnforcementTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/controller/AuthControllerTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/controller/ChatControllerTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/controller/SignupControllerTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/model/CategoryRelationshipTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/repository/TaskPersistenceTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/repository/TaskRepositoryTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/security/JwtHttpIntegrationTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/security/JwtServiceTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/service/SampleTaskInitializerStartupTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/service/SampleTaskInitializerTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/service/TaskServiceInjectionTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/com/daybuilder/service/TaskServiceTest.java
+/Users/jmaggio/DayBuilder-9/backend/src/test/java/org/springframework/web/servlet/config/annotation/CorsRegistryTestUtils.java

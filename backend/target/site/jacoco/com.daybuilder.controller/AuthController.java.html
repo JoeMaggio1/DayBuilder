@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.daybuilder.controller</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">package com.daybuilder.controller;
+
+import com.daybuilder.dto.SignupRequest;
+import com.daybuilder.dto.SignupResponse;
+import com.daybuilder.model.Role;
+import com.daybuilder.model.User;
+import com.daybuilder.repository.UserRepository;
+import com.daybuilder.security.JwtService;
+
+import jakarta.validation.Valid;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/auth&quot;)
+public class AuthController {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public AuthController(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+<span class="fc" id="L35">            JwtService jwtService) {</span>
+
+<span class="fc" id="L37">        this.userRepository = userRepository;</span>
+<span class="fc" id="L38">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L39">        this.jwtService = jwtService;</span>
+<span class="fc" id="L40">    }</span>
+
+    // DAYB-91: Register a new user
+    @PostMapping(&quot;/signup&quot;)
+    public ResponseEntity&lt;SignupResponse&gt; signup(
+            @Valid @RequestBody SignupRequest request) {
+
+<span class="fc" id="L47">        String email = request.email()</span>
+<span class="fc" id="L48">                .trim()</span>
+<span class="fc" id="L49">                .toLowerCase(Locale.ROOT);</span>
+
+<span class="fc" id="L51">        String password = request.password();</span>
+
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (password.getBytes(StandardCharsets.UTF_8).length &gt; 72) {</span>
+<span class="nc" id="L54">            return ResponseEntity.badRequest().build();</span>
+        }
+
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (userRepository.findByEmail(email).isPresent()) {</span>
+<span class="fc" id="L58">            return ResponseEntity</span>
+<span class="fc" id="L59">                    .status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L60">                    .build();</span>
+        }
+
+<span class="fc" id="L63">        String passwordHash = passwordEncoder.encode(password);</span>
+
+<span class="fc" id="L65">        User user = new User(</span>
+                email,
+                passwordHash,
+                Role.USER
+        );
+
+        try {
+<span class="fc" id="L72">            User saved = userRepository.saveAndFlush(user);</span>
+
+<span class="fc" id="L74">            SignupResponse response = new SignupResponse(</span>
+<span class="fc" id="L75">                    saved.getId(),</span>
+<span class="fc" id="L76">                    saved.getEmail(),</span>
+<span class="fc" id="L77">                    saved.getRole().name()</span>
+            );
+
+<span class="fc" id="L80">            return ResponseEntity</span>
+<span class="fc" id="L81">                    .status(HttpStatus.CREATED)</span>
+<span class="fc" id="L82">                    .body(response);</span>
+
+<span class="nc" id="L84">        } catch (DataIntegrityViolationException exception) {</span>
+<span class="nc" id="L85">            return ResponseEntity</span>
+<span class="nc" id="L86">                    .status(HttpStatus.CONFLICT)</span>
+<span class="nc" id="L87">                    .build();</span>
+        }
+    }
+
+    // DAYB-92: Sign in and receive a JWT
+    @PostMapping(&quot;/signin&quot;)
+    public ResponseEntity&lt;?&gt; signIn(
+            @RequestBody SignInRequest request) {
+
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (request == null</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                || request.email() == null</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                || request.password() == null) {</span>
+<span class="nc" id="L99">            return ResponseEntity</span>
+<span class="nc" id="L100">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L101">                    .build();</span>
+        }
+
+<span class="fc" id="L104">        Optional&lt;User&gt; userOptional =</span>
+<span class="fc" id="L105">                userRepository.findByEmail(request.email());</span>
+
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (userOptional.isEmpty()) {</span>
+<span class="fc" id="L108">            return ResponseEntity</span>
+<span class="fc" id="L109">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L110">                    .build();</span>
+        }
+
+<span class="fc" id="L113">        User user = userOptional.get();</span>
+
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (!passwordEncoder.matches(</span>
+<span class="fc" id="L116">                request.password(),</span>
+<span class="fc" id="L117">                user.getPasswordHash())) {</span>
+
+<span class="fc" id="L119">            return ResponseEntity</span>
+<span class="fc" id="L120">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L121">                    .build();</span>
+        }
+
+<span class="fc" id="L124">        String token = jwtService.generateToken(</span>
+<span class="fc" id="L125">                user.getId(),</span>
+<span class="fc" id="L126">                user.getRole().name()</span>
+        );
+
+<span class="fc" id="L129">        return ResponseEntity.ok(</span>
+<span class="fc" id="L130">                Map.of(</span>
+                        &quot;token&quot;, token,
+<span class="fc" id="L132">                        &quot;role&quot;, user.getRole().name()</span>
+                )
+        );
+    }
+
+    // Retrieve the currently authenticated user's profile
+    @GetMapping(&quot;/me&quot;)
+    public ResponseEntity&lt;?&gt; getCurrentUser(
+            Authentication authentication) {
+
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        if (authentication == null</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                || !authentication.isAuthenticated()) {</span>
+<span class="nc" id="L144">            return ResponseEntity</span>
+<span class="nc" id="L145">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L146">                    .build();</span>
+        }
+
+        Long userId;
+
+        try {
+<span class="fc" id="L152">            userId = Long.valueOf(authentication.getName());</span>
+<span class="nc" id="L153">        } catch (NumberFormatException exception) {</span>
+<span class="nc" id="L154">            return ResponseEntity</span>
+<span class="nc" id="L155">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L156">                    .build();</span>
+<span class="fc" id="L157">        }</span>
+
+<span class="fc" id="L159">        Optional&lt;User&gt; userOptional =</span>
+<span class="fc" id="L160">                userRepository.findById(userId);</span>
+
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (userOptional.isEmpty()) {</span>
+<span class="nc" id="L163">            return ResponseEntity</span>
+<span class="nc" id="L164">                    .status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L165">                    .build();</span>
+        }
+
+<span class="fc" id="L168">        User user = userOptional.get();</span>
+
+<span class="fc" id="L170">        return ResponseEntity.ok(</span>
+<span class="fc" id="L171">                Map.of(</span>
+<span class="fc" id="L172">                        &quot;id&quot;, user.getId(),</span>
+<span class="fc" id="L173">                        &quot;email&quot;, user.getEmail(),</span>
+<span class="fc" id="L174">                        &quot;role&quot;, user.getRole().name()</span>
+                )
+        );
+    }
+
+<span class="fc" id="L179">    public record SignInRequest(</span>
+            String email,
+            String password
+    ) {}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
