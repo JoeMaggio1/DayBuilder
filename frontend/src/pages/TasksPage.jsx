@@ -1,3 +1,4 @@
+import PlanningAssistant from "../components/PlanningAssistant";
 import { useEffect, useState } from "react";
 import TaskList from "../TaskList";
 import TaskForm from "../TaskForm";
@@ -45,10 +46,15 @@ function TasksPage({ isAdmin = false }) {
       const savedTask = await updateTask(id, updatedTask);
 
       setTasks((currentTasks) =>
-        currentTasks.map((task) => (task.id === id ? savedTask : task)),
+        currentTasks.map((task) =>
+          task.id === id ? savedTask : task
+        )
       );
+
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   }
 
@@ -85,28 +91,66 @@ function TasksPage({ isAdmin = false }) {
     }
   }
 
+  const sortedTasks = [...tasks].sort((a, b) => {
+    const dateA = a.scheduledDate || "9999-12-31";
+    const dateB = b.scheduledDate || "9999-12-31";
+
+    const dateComparison = dateA.localeCompare(dateB);
+
+    if (dateComparison !== 0) return dateComparison;
+
+    const timeA = a.scheduledTime || "99:99:99";
+    const timeB = b.scheduledTime || "99:99:99";
+
+    return timeA.localeCompare(timeB);
+  });
+
+  const completedCount = tasks.filter((task) => task.completed).length;
+
   return (
-    <>
-      <h1>DayBuilder</h1>
-      <p>Plan your day and manage your tasks.</p>
+    <main className="dashboard">
+      <section className="dashboard-hero">
+        <p className="eyebrow">YOUR PERSONAL PLANNER</p>
+        <h1>Make today count<span className="purple-dot">.</span></h1>
+        <p className="hero-subtitle">Stay organized, focused, and on top of what matters.</p>
+      </section>
 
-      <TaskForm onTaskAdded={handleTaskAdded} categories={categories} />
+      <section className="stats-card" aria-label="Task overview">
+        <div className="stat"><strong>{tasks.length}</strong><span>Total tasks</span></div>
+        <div className="stat"><strong>{completedCount}</strong><span>Completed</span></div>
+        <div className="stat"><strong>{tasks.length - completedCount}</strong><span>Remaining</span></div>
+      </section>
 
-      {isAdmin && (
-        <button type="button" onClick={handleClearCompleted}>
-          Clear completed tasks
-        </button>
-      )}
+      <section className="dashboard-section">
+        <p className="eyebrow">LET'S GET ORGANIZED</p>
+        <h2 className="section-heading">Create a task</h2>
+        <div className="surface task-form-surface">
+          <TaskForm onTaskAdded={handleTaskAdded} categories={categories} />
+        </div>
+      </section>
 
-      {loading && <p>Loading tasks...</p>}
-
-      {error && <p role="alert">{error}</p>}
-      {categoryError && <p>{categoryError}</p>}
-
-      {!loading && (
-        <TaskList tasks={tasks} onEdit={handleEdit} onDelete={handleDelete} />
-      )}
-    </>
+      <section className="dashboard-section">
+        <p className="eyebrow">YOUR DAILY OVERVIEW</p>
+        <div className="section-heading-row">
+          <h2 className="section-heading">My tasks</h2>
+          <span className="task-count">{tasks.length} {tasks.length === 1 ? "task" : "tasks"}</span>
+        </div>
+        {isAdmin && (
+          <button type="button" className="admin-action" onClick={handleClearCompleted}>
+            Clear completed tasks
+          </button>
+        )}
+        {loading && <p>Loading tasks...</p>}
+        {error && <p role="alert">{error}</p>}
+        {categoryError && <p>{categoryError}</p>}
+        {!loading && (
+          <div className="surface task-list-surface">
+            <TaskList tasks={sortedTasks} onEdit={handleEdit} onDelete={handleDelete} />
+          </div>
+        )}
+      </section>
+    {!loading && <PlanningAssistant onTaskAdded={handleTaskAdded} />}
+    </main>
   );
 }
 

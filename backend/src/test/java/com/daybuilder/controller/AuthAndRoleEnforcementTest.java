@@ -160,8 +160,9 @@ class AuthAndRoleEnforcementTest {
     @Test
     void userCannotClearCompletedTasks() throws Exception {
         User user = saveUser("user@example.com", "password123", Role.USER);
-        Task done = taskRepository.save(
-                new Task(null, "Done task", "finished", true));
+        Task done = new Task(null, "Done task", "finished", true);
+        done.setOwner(user);
+        done = taskRepository.save(done);
 
         mockMvc.perform(delete("/tasks/completed")
                         .header("Authorization", tokenFor(user)))
@@ -174,10 +175,23 @@ class AuthAndRoleEnforcementTest {
     @Test
     void adminCanClearCompletedTasks() throws Exception {
         User admin = saveUser("admin@example.com", "password123", Role.ADMIN);
-        Task done = taskRepository.save(
-                new Task(null, "Done task", "finished", true));
-        Task open = taskRepository.save(
-                new Task(null, "Open task", "still to do", false));
+        Task done = new Task(null, "Done task", "finished", true);
+        done.setOwner(admin);
+        done = taskRepository.save(done);
+
+        Task open = new Task(null, "Open task", "still to do", false);
+        open.setOwner(admin);
+        open = taskRepository.save(open);
+
+        User other = saveUser(
+            "other@example.com", "password123", Role.USER
+        );
+
+        Task privateTask = new Task(
+            null, "Other user's task", "", true
+        );
+        privateTask.setOwner(other);
+        privateTask = taskRepository.save(privateTask);
 
         mockMvc.perform(delete("/tasks/completed")
                         .header("Authorization", tokenFor(admin)))
@@ -186,7 +200,31 @@ class AuthAndRoleEnforcementTest {
         // Only completed tasks are removed
         assertFalse(taskRepository.existsById(done.getId()));
         assertTrue(taskRepository.existsById(open.getId()));
-        assertTrue(taskRepository.findAll().stream()
-                .noneMatch(Task::isCompleted));
+        assertTrue(taskRepository.existsById(privateTask.getId()));
+        assertTrue(
+            taskRepository.findByOwnerIdOrderByIdAsc(admin.getId())
+                .stream().noneMatch(Task::isCompleted)
+        );
+    }
+
+    @Test
+    void profileRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void profileReturnsCurrentUser() throws Exception {
+        User user = saveUser(
+            "profile@example.com", "password123", Role.USER
+        );
+
+        mockMvc.perform(get("/auth/me")
+                .header("Authorization", tokenFor(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email")
+                    .value("profile@example.com"))
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
 }

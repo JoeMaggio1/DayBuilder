@@ -47,13 +47,23 @@ public class SecurityConfig {
 
             // Define which endpoints require authentication
             .authorizeHttpRequests(auth -> auth
+
+                // Profile information requires authentication
+                .requestMatchers("/auth/me").authenticated()
+
                 .requestMatchers("/auth/**").permitAll()
-                // DAYB-93: admin-only action (must come before /tasks/**)
+
                 .requestMatchers(HttpMethod.DELETE, "/tasks/completed")
                     .hasRole("ADMIN")
-                .requestMatchers("/tasks", "/tasks/**").authenticated()
 
-                .requestMatchers("/categories", "/categories/**").authenticated()
+                .requestMatchers("/tasks", "/tasks/**")
+                    .authenticated()
+
+                .requestMatchers("/categories", "/categories/**")
+                    .authenticated()
+
+                .requestMatchers("/chat", "/chat/**")
+                    .authenticated()
 
                 .anyRequest().permitAll()
             )

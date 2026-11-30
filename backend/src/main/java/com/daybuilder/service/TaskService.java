@@ -1,36 +1,48 @@
+
 package com.daybuilder.service;
 
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.daybuilder.model.Task;
+import com.daybuilder.model.User;
 import com.daybuilder.repository.TaskRepository;
+import com.daybuilder.repository.UserRepository;
 
 @Service
 public class TaskService {
 
     private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(
+            TaskRepository taskRepository,
+            UserRepository userRepository) {
         this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
     }
 
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll(
-            Sort.by(Sort.Direction.ASC, "id")
-        );
+    // Return only tasks belonging to this user
+    public List<Task> getAllTasks(Long userId) {
+        return taskRepository.findByOwnerIdOrderByIdAsc(userId);
     }
 
-    public Optional<Task> getTaskById(Long id) {
-        return taskRepository.findById(id);
+    // Find a task only if the user owns it
+    public Optional<Task> getTaskById(Long id, Long userId) {
+        return taskRepository.findByIdAndOwnerId(id, userId);
     }
 
-    public Task createTask(Task task) {
-        // Ignore IDs supplied by the client.
+    // Create a task and assign it to the signed-in user
+    @Transactional
+    public Task createTask(Task task, Long userId) {
+        User owner = userRepository.findById(userId)
+            .orElseThrow(() ->
+                new IllegalArgumentException("User not found")
+            );
+
         Task newTask = new Task(
             null,
             task.getTitle(),
@@ -38,12 +50,21 @@ public class TaskService {
             task.isCompleted()
         );
 
+        newTask.setOwner(owner);
+        newTask.setScheduledDate(task.getScheduledDate());
+        newTask.setScheduledTime(task.getScheduledTime());
+
         return taskRepository.save(newTask);
     }
 
+    // Update only tasks owned by this user
     @Transactional
-    public Optional<Task> updateTask(Long id, Task updatedTask) {
-        return taskRepository.findById(id)
+    public Optional<Task> updateTask(
+            Long id,
+            Task updatedTask,
+            Long userId) {
+
+        return taskRepository.findByIdAndOwnerId(id, userId)
             .map(existingTask -> {
                 existingTask.setTitle(updatedTask.getTitle());
                 existingTask.setDescription(
@@ -53,24 +74,34 @@ public class TaskService {
                     updatedTask.isCompleted()
                 );
 
+                existingTask.setScheduledDate(
+                    updatedTask.getScheduledDate()
+                );
+                existingTask.setScheduledTime(
+                    updatedTask.getScheduledTime()
+                );
+
                 return taskRepository.save(existingTask);
             });
     }
 
+    // Delete only tasks owned by this user
     @Transactional
-    public boolean deleteTask(Long id) {
-        if (id == null || !taskRepository.existsById(id)) {
+    public boolean deleteTask(Long id, Long userId) {
+        Optional<Task> task =
+            taskRepository.findByIdAndOwnerId(id, userId);
+
+        if (task.isEmpty()) {
             return false;
         }
 
-        taskRepository.deleteById(id);
+        taskRepository.delete(task.get());
         return true;
     }
 
-    // DAYB-93: Admin-only (enforced in SecurityConfig).
-    // Returns how many tasks were removed.
+    // Admin-only bulk deletion of the current user's tasks
     @Transactional
-    public int clearCompletedTasks() {
-        return taskRepository.deleteCompletedTasks();
+    public int clearCompletedTasks(Long userId) {
+        return taskRepository.deleteCompletedTasks(userId);
     }
 }

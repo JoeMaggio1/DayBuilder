@@ -5,6 +5,8 @@ function TaskForm({ onTaskAdded, categories = [] }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
+  const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledTime, setScheduledTime] = useState("");
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -25,16 +27,18 @@ function TaskForm({ onTaskAdded, categories = [] }) {
       const newTask = await createTask({
         title,
         description,
-        // Temporary compatibility with the existing task API.
-        // Confirm the backend's category-assignment format.
         category: selectedCategory?.name || "",
         completed: false,
+        ...(scheduledDate ? { scheduledDate } : {}),
+        ...(scheduledTime ? { scheduledTime } : {}),
       });
 
       onTaskAdded(newTask);
       setTitle("");
       setDescription("");
       setCategory("");
+      setScheduledDate("");
+      setScheduledTime("");
     } catch {
       setError("Could not add task. Please try again.");
     }
@@ -75,6 +79,24 @@ function TaskForm({ onTaskAdded, categories = [] }) {
             </option>
           ))}
         </select>
+      </label>
+
+      <label>
+        Scheduled date
+        <input
+          type="date"
+          value={scheduledDate}
+          onChange={(event) => setScheduledDate(event.target.value)}
+        />
+      </label>
+
+      <label>
+        Scheduled time
+        <input
+          type="time"
+          value={scheduledTime}
+          onChange={(event) => setScheduledTime(event.target.value)}
+        />
       </label>
 
       <button type="submit">Add Task</button>

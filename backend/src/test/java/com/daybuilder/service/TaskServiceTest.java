@@ -1,6 +1,14 @@
 
 package com.daybuilder.service;
 
+import java.util.UUID;
+
+import com.daybuilder.repository.UserRepository;
+
+import com.daybuilder.model.Role;
+
+import com.daybuilder.model.User;
+
 import com.daybuilder.backend.BackendApplication;
 import com.daybuilder.model.Task;
 import com.daybuilder.repository.TaskRepository;
@@ -23,27 +31,43 @@ import static org.junit.jupiter.api.Assertions.*;
 class TaskServiceTest {
 
     @Autowired
+    private UserRepository userRepository;
+
+    private Long createTestUser() {
+        return userRepository.saveAndFlush(
+            new User(
+                UUID.randomUUID() + "@example.com",
+                "test-password-hash",
+                Role.USER
+            )
+        ).getId();
+    }
+
+
+    @Autowired
     private TaskService taskService;
 
     @Autowired
     private TaskRepository taskRepository;
 
+    private Long userId;
+
     @BeforeEach
-    void clearTasks() {
-        taskRepository.deleteAll();
+    void setUpUser() {
+        userId = createTestUser();
     }
 
     @Test
     void getAllTasks_returnsTasksSortedById() {
         taskService.createTask(
-            new Task(null, "First", "", false)
+            new Task(null, "First", "", false), userId
         );
 
         taskService.createTask(
-            new Task(null, "Second", "", false)
+            new Task(null, "Second", "", false), userId
         );
 
-        List<Task> tasks = taskService.getAllTasks();
+        List<Task> tasks = taskService.getAllTasks(userId);
 
         assertEquals(2, tasks.size());
         assertTrue(tasks.get(0).getId() < tasks.get(1).getId());
@@ -52,11 +76,11 @@ class TaskServiceTest {
     @Test
     void getTaskById_returnsMatchingTask() {
         Task created = taskService.createTask(
-            new Task(null, "Homework", "Finish math", false)
+            new Task(null, "Homework", "Finish math", false), userId
         );
 
         Optional<Task> result =
-            taskService.getTaskById(created.getId());
+            taskService.getTaskById(created.getId(), userId);
 
         assertTrue(result.isPresent());
         assertEquals("Homework", result.get().getTitle());
@@ -65,14 +89,14 @@ class TaskServiceTest {
     @Test
     void getTaskById_returnsEmptyForMissingTask() {
         assertTrue(
-            taskService.getTaskById(Long.MAX_VALUE).isEmpty()
+            taskService.getTaskById(Long.MAX_VALUE, userId).isEmpty()
         );
     }
 
     @Test
     void createTask_savesTaskInRepository() {
         Task created = taskService.createTask(
-            new Task(null, "Study", "Exam review", false)
+            new Task(null, "Study", "Exam review", false), userId
         );
 
         assertNotNull(created.getId());
@@ -82,7 +106,7 @@ class TaskServiceTest {
     @Test
     void createTask_ignoresSuppliedId() {
         Task created = taskService.createTask(
-            new Task(999999L, "New Task", "", false)
+            new Task(999999L, "New Task", "", false), userId
         );
 
         assertNotEquals(999999L, created.getId());
@@ -92,7 +116,7 @@ class TaskServiceTest {
     @Test
     void updateTask_changesExistingTask() {
         Task created = taskService.createTask(
-            new Task(null, "Old title", "Old description", false)
+            new Task(null, "Old title", "Old description", false), userId
         );
 
         Task changes = new Task(
@@ -100,7 +124,7 @@ class TaskServiceTest {
         );
 
         Optional<Task> updated =
-            taskService.updateTask(created.getId(), changes);
+            taskService.updateTask(created.getId(), changes, userId);
 
         assertTrue(updated.isPresent());
         assertEquals("New title", updated.get().getTitle());
@@ -116,7 +140,7 @@ class TaskServiceTest {
     void updateTask_returnsEmptyForMissingTask() {
         Optional<Task> updated = taskService.updateTask(
             Long.MAX_VALUE,
-            new Task(null, "Missing", "", false)
+            new Task(null, "Missing", "", false), userId
         );
 
         assertTrue(updated.isEmpty());
@@ -125,10 +149,10 @@ class TaskServiceTest {
     @Test
     void deleteTask_removesExistingTask() {
         Task created = taskService.createTask(
-            new Task(null, "Delete me", "", false)
+            new Task(null, "Delete me", "", false), userId
         );
 
-        assertTrue(taskService.deleteTask(created.getId()));
+        assertTrue(taskService.deleteTask(created.getId(), userId));
         assertFalse(
             taskRepository.existsById(created.getId())
         );
@@ -136,12 +160,46 @@ class TaskServiceTest {
 
     @Test
     void deleteTask_returnsFalseForMissingTask() {
-        assertFalse(taskService.deleteTask(Long.MAX_VALUE));
+        assertFalse(taskService.deleteTask(Long.MAX_VALUE, userId));
     }
 
     @Test
     void deleteTask_returnsFalseForNullId() {
-        assertFalse(taskService.deleteTask(null));
+        assertFalse(taskService.deleteTask(null, userId));
+    }
+
+    @Test
+    void usersCannotAccessEachOthersTasks() {
+        Long otherUserId = createTestUser();
+
+        Task task = taskService.createTask(
+            new Task(null, "Private task", "", false),
+            userId
+        );
+
+        assertTrue(taskService.getAllTasks(otherUserId).isEmpty());
+
+        assertTrue(
+            taskService.getTaskById(
+                task.getId(), otherUserId
+            ).isEmpty()
+        );
+
+        assertTrue(
+            taskService.updateTask(
+                task.getId(),
+                new Task(null, "Unauthorized", "", true),
+                otherUserId
+            ).isEmpty()
+        );
+
+        assertFalse(
+            taskService.deleteTask(task.getId(), otherUserId)
+        );
+
+        assertTrue(
+            taskService.getTaskById(task.getId(), userId)
+                .isPresent()
+        );
     }
 }
-
