@@ -62,6 +62,9 @@ public class SecurityConfig {
                 .requestMatchers("/categories", "/categories/**")
                     .authenticated()
 
+                .requestMatchers("/chat", "/chat/**")
+                    .authenticated()
+
                 .anyRequest().permitAll()
             )
 

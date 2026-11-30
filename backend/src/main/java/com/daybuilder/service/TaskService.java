@@ -51,6 +51,8 @@ public class TaskService {
         );
 
         newTask.setOwner(owner);
+        newTask.setScheduledDate(task.getScheduledDate());
+        newTask.setScheduledTime(task.getScheduledTime());
 
         return taskRepository.save(newTask);
     }
@@ -70,6 +72,13 @@ public class TaskService {
                 );
                 existingTask.setCompleted(
                     updatedTask.isCompleted()
+                );
+
+                existingTask.setScheduledDate(
+                    updatedTask.getScheduledDate()
+                );
+                existingTask.setScheduledTime(
+                    updatedTask.getScheduledTime()
                 );
 
                 return taskRepository.save(existingTask);

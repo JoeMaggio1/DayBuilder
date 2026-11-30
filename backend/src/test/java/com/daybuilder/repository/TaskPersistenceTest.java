@@ -2,6 +2,8 @@
 package com.daybuilder.repository;
 
 import java.util.UUID;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import com.daybuilder.repository.UserRepository;
 
@@ -142,4 +144,79 @@ class TaskPersistenceTest {
             });
         }
     }
+
+    @Test
+    void scheduledTaskPersistsAndUpdates() {
+        TransactionTemplate transaction =
+            new TransactionTemplate(transactionManager);
+
+        Long userId = transaction.execute(
+            status -> createTestUser()
+        );
+
+        Long taskId = transaction.execute(status -> {
+            Task task = new Task(
+                null, "Go to the gym", "", false
+            );
+
+            task.setScheduledDate(LocalDate.of(2026, 12, 1));
+            task.setScheduledTime(LocalTime.of(10, 0));
+
+            return taskService.createTask(task, userId).getId();
+        });
+
+        try {
+            Task retrieved = transaction.execute(status ->
+                repository.findByIdAndOwnerId(taskId, userId)
+                    .orElseThrow()
+            );
+
+            assertEquals(
+                LocalDate.of(2026, 12, 1),
+                retrieved.getScheduledDate()
+            );
+
+            assertEquals(
+                LocalTime.of(10, 0),
+                retrieved.getScheduledTime()
+            );
+
+            transaction.executeWithoutResult(status -> {
+                Task update = new Task(
+                    null, "Go to the gym", "", false
+                );
+
+                update.setScheduledDate(LocalDate.of(2026, 12, 2));
+                update.setScheduledTime(LocalTime.of(14, 0));
+
+                assertTrue(
+                    taskService.updateTask(taskId, update, userId)
+                        .isPresent()
+                );
+            });
+
+            Task updated = transaction.execute(status ->
+                repository.findByIdAndOwnerId(taskId, userId)
+                    .orElseThrow()
+            );
+
+            assertEquals(
+                LocalDate.of(2026, 12, 2),
+                updated.getScheduledDate()
+            );
+
+            assertEquals(
+                LocalTime.of(14, 0),
+                updated.getScheduledTime()
+            );
+
+        } finally {
+            transaction.executeWithoutResult(status -> {
+                repository.deleteById(taskId);
+                repository.flush();
+                userRepository.deleteById(userId);
+            });
+        }
+    }
+
 }
