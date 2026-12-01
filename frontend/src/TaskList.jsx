@@ -135,8 +135,15 @@ function TaskList({ tasks, onEdit, onDelete }) {
             </div>
           ) : (
             <>
-              <h3>{task.title}</h3>
-              <p>{task.description}</p>
+              <h3
+  style={{
+    textDecoration: task.completed
+      ? "line-through"
+      : "none"
+  }}
+>
+  {task.title}
+</h3>
 
               {(task.scheduledDate || task.scheduledTime) && (
                 <div className="task-schedule">
@@ -158,8 +165,19 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 <p>Category: {getCategoryName(task)}</p>
               )}
 
-              <button onClick={() => startEditing(task)}>Edit</button>
-              <button onClick={() => onDelete(task.id)}>Delete</button>
+<button
+  onClick={() =>
+    onEdit(task.id, {
+      ...task,
+      completed: !task.completed
+    })
+  }
+>
+  {task.completed ? "Mark Incomplete" : "Mark Complete"}
+</button>
+
+<button onClick={() => startEditing(task)}>Edit</button>
+<button onClick={() => onDelete(task.id)}>Delete</button>
             </>
           )}
         </div>
