@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OllamaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.daybuilder.service</a> &gt; <span class="el_source">OllamaService.java</span></div><h1>OllamaService.java</h1><pre class="source lang-java linenums">package com.daybuilder.service;
+
+import java.time.Duration;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+@Service
+public class OllamaService {
+
+    private final RestClient client;
+    private final String model;
+
+    public OllamaService(
+        @Value(&quot;${ollama.url:http://localhost:11434}&quot;) String url,
+        @Value(&quot;${ollama.model:qwen2.5:3b}&quot;) String model
+<span class="fc" id="L20">    ) {</span>
+<span class="fc" id="L21">        this.model = model;</span>
+
+<span class="fc" id="L23">        SimpleClientHttpRequestFactory factory =</span>
+            new SimpleClientHttpRequestFactory();
+
+<span class="fc" id="L26">        factory.setConnectTimeout(Duration.ofSeconds(5));</span>
+<span class="fc" id="L27">        factory.setReadTimeout(Duration.ofSeconds(120));</span>
+
+<span class="fc" id="L29">        this.client = RestClient.builder()</span>
+<span class="fc" id="L30">            .baseUrl(url)</span>
+<span class="fc" id="L31">            .requestFactory(factory)</span>
+<span class="fc" id="L32">            .build();</span>
+<span class="fc" id="L33">    }</span>
+
+    public String generate(String prompt) {
+
+<span class="nc" id="L37">        Map&lt;String, Object&gt; request = Map.of(</span>
+            &quot;model&quot;, model,
+            &quot;prompt&quot;, prompt,
+<span class="nc" id="L40">            &quot;stream&quot;, false,</span>
+            &quot;format&quot;, &quot;json&quot;,
+<span class="nc" id="L42">            &quot;options&quot;, Map.of(&quot;temperature&quot;, 0)</span>
+        );
+
+<span class="nc" id="L45">        OllamaResponse response = client.post()</span>
+<span class="nc" id="L46">            .uri(&quot;/api/generate&quot;)</span>
+<span class="nc" id="L47">            .body(request)</span>
+<span class="nc" id="L48">            .retrieve()</span>
+<span class="nc" id="L49">            .body(OllamaResponse.class);</span>
+
+<span class="nc bnc" id="L51" title="All 4 branches missed.">        if (response == null || response.response() == null) {</span>
+<span class="nc" id="L52">            throw new IllegalStateException(</span>
+                &quot;Ollama returned an empty response.&quot;
+            );
+        }
+
+<span class="nc" id="L57">        return response.response();</span>
+    }
+
+<span class="nc" id="L60">    public record OllamaResponse(String response) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
