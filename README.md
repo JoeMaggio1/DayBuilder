@@ -83,3 +83,24 @@ AI model is not required to run the tests.
 - Ambiguous dates and times may require manual correction.
 - Ollama must be accessible to the backend.
 - Planning requests do not retain conversation history.
+## Design Patterns
+
+### 1. Facade Pattern
+
+**Location:** `frontend/src/services/taskService.js`
+
+DayBuilder implements the Facade Pattern by providing a simplified interface between frontend components and the backend API.
+
+Functions such as `getTasks()`, `createTask()`, `updateTask()`, and `deleteTask()` allow components to interact with the backend without directly handling HTTP requests, authentication headers, response parsing, or error handling.
+
+This reduces coupling, eliminates duplicated logic, and improves maintainability and testability.
+
+### 2. Repository Pattern
+
+**Location:** `backend/src/main/java/com/daybuilder/repository/`
+
+DayBuilder implements the Repository Pattern through TaskRepository, UserRepository, and CategoryRepository.
+
+These interfaces separate the application's business logic from its PostgreSQL database. Service classes interact with repository methods rather than directly managing database connections and SQL operations.
+
+This promotes separation of responsibilities, improves testability, and simplifies persistent data management.

@@ -55,3 +55,80 @@ Centralizing this logic makes future changes easier and reduces the risk of inco
 ### Reference
 
 https://refactoring.guru/smells/duplicate-code
+## Refactoring: Centralize CORS Configuration
+
+**Jira:** DAYB-39
+
+**File:** `backend/src/main/java/com/daybuilder/config/CorsConfig.java`
+
+**Code smell:** Duplicate Code
+
+**Technique:** Centralize Configuration
+
+**Problem:** Managing CORS configuration within individual controllers created unnecessary duplication.
+
+**Solution:** Moved CORS configuration into a centralized configuration class.
+
+**Result:** Improved maintainability and established consistent cross-origin access rules across the backend.
+
+**Evidence:** https://github.com/JoeMaggio1/DayBuilder/pull/12
+
+## Refactoring: Repository Dependency Injection
+
+**Jira:** DAYB-63
+
+**File:** `backend/src/main/java/com/daybuilder/service/TaskService.java`
+
+**Code smell:** Tight Coupling
+
+**Technique:** Dependency Injection
+
+**Problem:** The service's dependency management made it more difficult to separate business logic from data access.
+
+**Solution:** Injected TaskRepository through the TaskService constructor.
+
+**Result:** Improved separation of responsibilities, modularity, and testability.
+
+**Evidence:** https://github.com/JoeMaggio1/DayBuilder/pull/47
+
+## Refactoring: Extract Task Creation Logic
+
+**Jira:** DAYB-66
+
+**File:** `frontend/src/TaskForm.jsx`
+
+**Code smell:** Mixed Responsibilities
+
+**Technique:** Extract Method / Facade
+
+**Problem:** The TaskForm component handled both user interface responsibilities and backend communication.
+
+**Solution:** Moved API communication into the createTask function within taskService.js.
+
+**Result:** Simplified the frontend component and centralized API communication.
+
+**Evidence:** https://github.com/JoeMaggio1/DayBuilder/pull/48
+
+## Refactoring: Extract Sample Task Initialization
+
+**Jira:** DAYB-82, DAYB-83, DAYB-84
+
+**File:** `backend/src/main/java/com/daybuilder/service/TaskService.java`
+
+**Code smell:** Mixed Responsibilities
+
+**Technique:** Extract Class
+
+**Problem:** The TaskService constructor was responsible for both managing tasks and initializing sample data.
+
+**Solution:** Extracted sample data initialization into a separate SampleTaskInitializer component.
+
+**Result:** Improved adherence to the Single Responsibility Principle and allowed TaskService to focus on task management.
+
+**Evidence:**
+
+- https://github.com/JoeMaggio1/DayBuilder/pull/69
+- https://github.com/JoeMaggio1/DayBuilder/pull/70
+- https://github.com/JoeMaggio1/DayBuilder/pull/74
+
+**Subsequent development:** Automatic sample task creation was later removed when individual user accounts were introduced.
