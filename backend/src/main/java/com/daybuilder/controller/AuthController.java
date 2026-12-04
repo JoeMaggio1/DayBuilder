@@ -101,8 +101,14 @@ public class AuthController {
                     .build();
         }
 
+        // Signup stores emails trimmed and lowercased, so normalize the
+        // same way here. Otherwise "Joe@Example.com " never matches.
+        String email = request.email()
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
         Optional<User> userOptional =
-                userRepository.findByEmail(request.email());
+                userRepository.findByEmail(email);
 
         if (userOptional.isEmpty()) {
             return ResponseEntity

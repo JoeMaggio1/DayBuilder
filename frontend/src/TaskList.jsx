@@ -25,12 +25,13 @@ function formatTime(time) {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
-function TaskList({ tasks, onEdit, onDelete }) {
+function TaskList({ tasks, onEdit, onDelete, categories = [] }) {
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editDate, setEditDate] = useState("");
   const [editTime, setEditTime] = useState("");
+  const [editCategoryId, setEditCategoryId] = useState("");
 
   function startEditing(task) {
     setEditingId(task.id);
@@ -38,6 +39,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
     setEditDescription(task.description || "");
     setEditDate(task.scheduledDate || "");
     setEditTime(task.scheduledTime?.slice(0, 5) || "");
+    setEditCategoryId(task.categoryId != null ? String(task.categoryId) : "");
   }
 
   function cancelEditing() {
@@ -46,6 +48,7 @@ function TaskList({ tasks, onEdit, onDelete }) {
     setEditDescription("");
     setEditDate("");
     setEditTime("");
+    setEditCategoryId("");
   }
 
   async function saveEdit(task) {
@@ -63,6 +66,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
       updatedTask.scheduledTime = editTime || null;
     }
 
+    if (categories.length > 0) {
+      updatedTask.categoryId = editCategoryId ? Number(editCategoryId) : null;
+    }
+
     const success = await onEdit(task.id, updatedTask);
 
     if (success !== false) {
@@ -71,6 +78,10 @@ function TaskList({ tasks, onEdit, onDelete }) {
   }
 
   function getCategoryName(task) {
+    if (task.categoryName) {
+      return task.categoryName;
+    }
+
     if (typeof task.category === "string") {
       return task.category;
     }
@@ -128,6 +139,23 @@ function TaskList({ tasks, onEdit, onDelete }) {
                 />
               </label>
 
+              {categories.length > 0 && (
+                <label>
+                  Category
+                  <select
+                    value={editCategoryId}
+                    onChange={(event) => setEditCategoryId(event.target.value)}
+                  >
+                    <option value="">No category</option>
+                    {categories.map((item) => (
+                      <option key={item.id} value={String(item.id)}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
               <div>
                 <button onClick={() => saveEdit(task)}>Save</button>
                 <button onClick={cancelEditing}>Cancel</button>
@@ -162,7 +190,14 @@ function TaskList({ tasks, onEdit, onDelete }) {
               )}
 
               {getCategoryName(task) && (
-                <p>Category: {getCategoryName(task)}</p>
+                <p className="task-category">
+                  <span
+                    className="category-dot"
+                    style={{ background: task.categoryColor || "var(--purple)" }}
+                    aria-hidden="true"
+                  />
+                  Category: {getCategoryName(task)}
+                </p>
               )}
 
 <button

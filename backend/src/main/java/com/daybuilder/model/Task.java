@@ -1,6 +1,8 @@
 package com.daybuilder.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -8,6 +10,9 @@ import java.time.LocalTime;
 
 @Entity
 @Table(name = "tasks")
+// categoryName/categoryColor are output-only; ignore them if a client
+// echoes them back in a PUT.
+@JsonIgnoreProperties(value = {"categoryName", "categoryColor"}, allowGetters = true)
 public class Task {
 
     @Id
@@ -42,6 +47,12 @@ public class Task {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = true)
     private Category category;
+
+    // Category id sent by the client on create/update. Not stored on its
+    // own: TaskService checks the user owns that category and sets
+    // "category" from it.
+    @Transient
+    private Long requestedCategoryId;
 
 
     protected Task() {
@@ -104,6 +115,29 @@ public class Task {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    // JSON: the task's category id (null when uncategorized).
+    @JsonProperty("categoryId")
+    public Long getCategoryId() {
+        return category != null ? category.getId() : requestedCategoryId;
+    }
+
+    @JsonProperty("categoryId")
+    public void setCategoryId(Long categoryId) {
+        this.requestedCategoryId = categoryId;
+    }
+
+    // JSON: the task's category name, so the UI does not need a lookup.
+    @JsonProperty("categoryName")
+    public String getCategoryName() {
+        return category != null ? category.getName() : null;
+    }
+
+    // JSON: the category's color, used by the calendar and task cards.
+    @JsonProperty("categoryColor")
+    public String getCategoryColor() {
+        return category != null ? category.getColor() : null;
     }
 
 

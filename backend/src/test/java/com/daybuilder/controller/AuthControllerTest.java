@@ -70,6 +70,30 @@ class AuthControllerTest {
     }
 
     @Test
+    void emailIsMatchedCaseInsensitivelyAndTrimmed() {
+        User user = new User(
+            "test@example.com",
+            passwordEncoder.encode("password123"),
+            Role.USER
+        );
+
+        when(userRepository.findByEmail("test@example.com"))
+            .thenReturn(Optional.of(user));
+
+        when(jwtService.generateToken(any(), eq("USER")))
+            .thenReturn("test-jwt-token");
+
+        ResponseEntity<?> response = authController.signIn(
+            new AuthController.SignInRequest(
+                "  Test@Example.COM ",
+                "password123"
+            )
+        );
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
     void incorrectPasswordReturnsUnauthorized() {
         User user = new User(
             "test@example.com",

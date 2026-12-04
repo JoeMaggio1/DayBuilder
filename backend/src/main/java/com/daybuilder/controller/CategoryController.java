@@ -36,7 +36,7 @@ public class CategoryController {
             Authentication auth) {
 
         CategoryResponse created = service.create(
-                currentUserId(auth), request.name());
+                currentUserId(auth), request.name(), request.color());
 
         return ResponseEntity.status(201).body(created);
     }
@@ -48,7 +48,7 @@ public class CategoryController {
             Authentication auth) {
 
         return service.update(
-                currentUserId(auth), id, request.name())
+                currentUserId(auth), id, request.name(), request.color())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

@@ -70,6 +70,9 @@ export default function NavMenu() {
               <NavLink to="/" end onClick={closeMenu}>
                 Tasks
               </NavLink>
+              <NavLink to="/calendar" onClick={closeMenu}>
+                Calendar
+              </NavLink>
               <NavLink to="/categories" onClick={closeMenu}>
                 Categories
               </NavLink>

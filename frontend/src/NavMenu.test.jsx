@@ -13,6 +13,9 @@ vi.mock("./pages/TasksPage", () => ({
 vi.mock("./pages/CategoriesPage", () => ({
   default: () => <h1>Categories Page</h1>,
 }));
+vi.mock("./pages/CalendarPage", () => ({
+  default: () => <h1>Calendar Page</h1>,
+}));
 vi.mock("./pages/AccountPage", () => ({
   default: () => <h1>Account Page</h1>,
 }));
@@ -84,6 +87,18 @@ describe("Hamburger menu and routing", () => {
     expect(
       screen.queryByRole("link", { name: "Categories" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("has a Calendar link that opens the calendar view", async () => {
+    signInAs("USER");
+    renderAt("/");
+
+    openMenu();
+    fireEvent.click(screen.getByRole("link", { name: "Calendar" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Calendar Page" }),
+    ).toBeInTheDocument();
   });
 
   it("closes the menu when Escape is pressed", () => {

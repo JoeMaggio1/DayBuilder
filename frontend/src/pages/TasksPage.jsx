@@ -145,7 +145,12 @@ function TasksPage({ isAdmin = false }) {
         {categoryError && <p>{categoryError}</p>}
         {!loading && (
           <div className="surface task-list-surface">
-            <TaskList tasks={sortedTasks} onEdit={handleEdit} onDelete={handleDelete} />
+            <TaskList
+              tasks={sortedTasks}
+              categories={categories}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           </div>
         )}
       </section>

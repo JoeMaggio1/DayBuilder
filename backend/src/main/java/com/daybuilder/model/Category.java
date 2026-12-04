@@ -19,6 +19,10 @@ public class Category {
     @Column(nullable = false)
     private String name;
 
+    // Hex color such as "#7657d4", shown on cards and in the calendar.
+    @Column(length = 7)
+    private String color;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
@@ -47,6 +51,14 @@ public class Category {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
     public User getOwner() {
