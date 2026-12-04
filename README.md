@@ -104,3 +104,27 @@ DayBuilder implements the Repository Pattern through TaskRepository, UserReposit
 These interfaces separate the application's business logic from its PostgreSQL database. Service classes interact with repository methods rather than directly managing database connections and SQL operations.
 
 This promotes separation of responsibilities, improves testability, and simplifies persistent data management.
+### Hosted AI Assistant (Render Deployment)
+
+DayBuilder supports both local Ollama and the hosted Groq API.
+The AI provider is selected through environment variables.
+
+For local development, Ollama remains the default provider.
+
+For cloud deployment, configure the following environment
+variables in the Render backend service:
+
+| Environment Variable | Value |
+| --- | --- |
+| AI_PROVIDER | groq |
+| GROQ_API_KEY | Your Groq API key |
+| GROQ_MODEL | openai/gpt-oss-20b |
+
+Keep the API key private and never commit it to GitHub.
+
+After configuring these variables, redeploy the backend.
+No frontend changes or database schema changes are required
+for switching AI providers.
+
+The hosted provider sends planning messages to Groq for
+processing and is subject to API usage and rate limits.
