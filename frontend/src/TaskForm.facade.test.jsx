@@ -59,7 +59,7 @@ describe("TaskForm facade integration", () => {
     expect(createTask).toHaveBeenCalledWith({
       title: "Read",
       description: "Chapter 4",
-      category: "Personal",
+      categoryId: 2,
       completed: false,
     });
   });

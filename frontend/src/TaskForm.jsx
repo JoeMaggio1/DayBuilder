@@ -27,7 +27,7 @@ function TaskForm({ onTaskAdded, categories = [] }) {
       const newTask = await createTask({
         title,
         description,
-        category: selectedCategory?.name || "",
+        categoryId: selectedCategory ? selectedCategory.id : null,
         completed: false,
         ...(scheduledDate ? { scheduledDate } : {}),
         ...(scheduledTime ? { scheduledTime } : {}),

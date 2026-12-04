@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import TasksPage from "./pages/TasksPage";
 import CategoriesPage from "./pages/CategoriesPage";
+import CalendarPage from "./pages/CalendarPage";
 import AccountPage from "./pages/AccountPage";
 import AdminPage from "./pages/AdminPage";
 import SignInPage from "./pages/SignInPage";
@@ -39,6 +40,8 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<TasksPage isAdmin={role === "ADMIN"} />} />
+
+          <Route path="/calendar" element={<CalendarPage />} />
 
           <Route path="/categories" element={<CategoriesPage />} />
 
