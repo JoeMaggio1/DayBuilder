@@ -2,6 +2,10 @@
 package com.daybuilder.security;
 
 import com.daybuilder.backend.BackendApplication;
+import com.daybuilder.model.User;
+import com.daybuilder.model.Role;
+import com.daybuilder.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(classes = BackendApplication.class)
 @ActiveProfiles("test")
+@Transactional
 class JwtHttpIntegrationTest {
 
     @Autowired
@@ -26,6 +31,9 @@ class JwtHttpIntegrationTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     private MockMvc createMockMvc() {
         return MockMvcBuilders
@@ -51,7 +59,13 @@ class JwtHttpIntegrationTest {
 
     @Test
     void validTokenAllowsAccess() throws Exception {
-        String token = jwtService.generateToken(1L, "USER");
+        User user = userRepository.saveAndFlush(
+            new User("jwt-test@example.com", "test-hash", Role.USER)
+        );
+
+        String token = jwtService.generateToken(
+            user.getId(), "USER"
+        );
 
         createMockMvc()
                 .perform(get("/tasks")

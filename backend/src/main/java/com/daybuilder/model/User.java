@@ -37,6 +37,10 @@ public class User {
     @Column(nullable = false)
     private Role role = Role.USER;
 
+    // Deactivated accounts retain their data but cannot access the app.
+    @Column(nullable = false)
+    private boolean active = true;
+
     // One user owns many tasks. "owner" is the field name in Task.
     // @JsonIgnore stops User -> tasks -> owner -> tasks ... looping forever.
     @JsonIgnore
@@ -79,6 +83,14 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public List<Task> getTasks() {

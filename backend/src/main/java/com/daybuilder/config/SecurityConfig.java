@@ -49,6 +49,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // Profile information requires authentication
+                .requestMatchers("/admin", "/admin/**")
+                    .hasRole("ADMIN")
+
                 .requestMatchers("/auth/me").authenticated()
 
                 .requestMatchers("/auth/**").permitAll()

@@ -19,7 +19,7 @@ public class CorsConfig implements WebMvcConfigurer {
                     frontendUrl
                 )
                 .allowedMethods(
-                    "GET", "POST", "PUT", "DELETE", "OPTIONS"
+                    "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
                 )
                 .allowedHeaders("*");
     }

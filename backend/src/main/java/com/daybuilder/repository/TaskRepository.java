@@ -13,6 +13,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
+    long countByCompletedTrue();
+
     // Get only the tasks belonging to the signed-in user
     // Load each task's category in the same query (used in the JSON)
     @EntityGraph(attributePaths = "category")

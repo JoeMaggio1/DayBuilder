@@ -118,7 +118,7 @@ public class AuthController {
 
         User user = userOptional.get();
 
-        if (!passwordEncoder.matches(
+        if (!user.isActive() || !passwordEncoder.matches(
                 request.password(),
                 user.getPasswordHash())) {
 

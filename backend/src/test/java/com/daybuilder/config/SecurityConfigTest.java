@@ -3,6 +3,10 @@ package com.daybuilder.config;
 
 import com.daybuilder.security.JwtAuthenticationFilter;
 import com.daybuilder.security.JwtService;
+import com.daybuilder.model.User;
+import com.daybuilder.model.Role;
+import com.daybuilder.repository.UserRepository;
+import java.util.Optional;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +41,18 @@ class SecurityConfigTest {
                 Base64.getEncoder().encodeToString(secret)
         );
 
-        filter = new JwtAuthenticationFilter(jwtService);
+        UserRepository userRepository = mock(UserRepository.class);
+
+        User user = new User(
+            "test@example.com", "test-hash", Role.USER
+        );
+
+        when(userRepository.findById(1L))
+            .thenReturn(Optional.of(user));
+
+        filter = new JwtAuthenticationFilter(
+            jwtService, userRepository
+        );
         request = new MockHttpServletRequest();
         response = new MockHttpServletResponse();
         filterChain = mock(FilterChain.class);
