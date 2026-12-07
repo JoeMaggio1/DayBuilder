@@ -128,3 +128,58 @@ for switching AI providers.
 
 The hosted provider sends planning messages to Groq for
 processing and is subject to API usage and rate limits.
+
+## Administrator Dashboard
+
+Administrators can access the Admin Dashboard through the
+navigation menu.
+
+### Features
+
+- Platform-wide user and task statistics.
+- Task completion rate and progress visualization.
+- Registered user search and filtering by role and status.
+- Account activation and deactivation.
+- Administrator promotion and demotion.
+- Protection against modifying one's own administrator account.
+- Protection of the last active administrator.
+- Clearing the administrator's own completed tasks.
+
+### Admin API Endpoints
+
+All endpoints require an authenticated, active administrator.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /admin/stats | Retrieve platform statistics |
+| GET | /admin/users | Retrieve registered users |
+| PATCH | /admin/users/{id}/status | Activate or deactivate an account |
+| PATCH | /admin/users/{id}/role | Update an account's role |
+
+Deactivated accounts retain their existing data but cannot
+sign in or access authenticated endpoints. Role changes are
+enforced by the backend.
+
+Users should sign in again after account reactivation or
+role changes. Previously issued tokens may become valid
+again if their original role and active status are restored.
+
+### Database Migration
+
+Before deploying the updated backend to an existing
+PostgreSQL database, execute:
+
+backend/migrations/add_user_active.sql
+
+This migration adds the active account field while
+preserving existing accounts and their data.
+
+### Testing
+
+Backend:
+./mvnw clean verify -Dspring.profiles.active=test
+
+Frontend:
+npm run test -- --run
+npm run build
+

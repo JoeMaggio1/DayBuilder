@@ -1,0 +1,16 @@
+BEGIN;
+
+ALTER TABLE public.users
+ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT TRUE;
+
+ALTER TABLE public.users
+ALTER COLUMN active SET DEFAULT TRUE;
+
+UPDATE public.users
+SET active = TRUE
+WHERE active IS NULL;
+
+ALTER TABLE public.users
+ALTER COLUMN active SET NOT NULL;
+
+COMMIT;
